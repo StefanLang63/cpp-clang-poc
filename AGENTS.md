@@ -5,8 +5,21 @@
 - Never commit to or push `main`. `main` changes only through a merged pull request.
 - Work on a topic branch (`chore/…`, `feat/…`, `fix/…`) created from `main`, push it, then open
   the PR with `gh pr create`.
-- Prefer `cd <repo> && git …` over `git -C <path> …`: the approval rules in
-  `~/.codex/rules/default.rules` match the plain form.
+- Prefer `cd <repo> && git …` over `git -C <path> …`: agent approval rules match the plain form.
+
+## Pull requests
+
+- The PR description must be self-contained: describe the change in terms of this repository —
+  which files, which behaviour, which documented workflow. A reviewer must be able to read it
+  without knowing which tools, machine or scratch directories were used to produce the change.
+- Keep out of the PR description: helper scripts written locally, temporary paths, one-off
+  measurements, and anything that only makes sense in the environment where the work happened.
+  That detail belongs in working notes, not in the repository record.
+- Same structure for every PR body: **What** (files touched and observable effect), **Why**
+  (the design choice, e.g. pinned submodule over `FetchContent`), **Verification** (the repository's
+  own build and test commands and their outcome).
+- One concern per PR; merge from the command line after review. Self-approval is not possible on
+  a solo repository, so the merge commit plus the PR link are the audit trail.
 - Conventional commit subjects, imperative mood, one concern per commit.
 
 ## Third-party code
@@ -29,6 +42,6 @@
 
 ## Housekeeping
 
-- Do not `rm -rf` anything of substance: move it outside the repo (e.g. `/var/mnt/data2/projects/`)
-  and let the owner delete it. `build/` is gitignored, so moving it aside for a clean rebuild is fine.
+- Do not `rm -rf` anything of substance: move it to a location outside the repository and let the
+  owner delete it. `build/` is gitignored, so moving it aside for a clean rebuild is fine.
 - `.vscode/` stays untouched; update `README.md` whenever a workflow fact changes.
