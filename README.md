@@ -15,6 +15,9 @@ Select via VS Code: `Ctrl+Shift+P` → **CMake: Select Configure Preset**.
 
 - VS Code: build icon in the status bar, or `Ctrl+Shift+P` → **CMake: Build**
 - Terminal: `cmake --preset <preset-name>` then `cmake --build --preset <preset-name>`
+- Fresh checkout: fill the GoogleTest submodule once first — `git clone --recursive <repo-url>`,
+  or in an already cloned checkout `git submodule update --init --recursive`. Without it
+  `third_party/googletest` is empty and the configure fails at `add_subdirectory`.
 
 ## Run unit tests (GoogleTest via ctest)
 
@@ -27,7 +30,7 @@ Select via VS Code: `Ctrl+Shift+P` → **CMake: Select Configure Preset**.
 - Manually, one file: `clang-tidy -p build/<preset-name> src/calculator.cpp`
 - Manually, whole project (if `run-clang-tidy` is installed): `run-clang-tidy -p build/<preset-name>`
 
-`third_party/googletest` is excluded from clang-tidy via its own `.clang-tidy` override (`Checks: '-*'`).
+`third_party/googletest` is excluded from clang-tidy via `third_party/.clang-tidy` (`Checks: '-*'`), which deliberately sits outside the submodule so it survives every submodule update.
 
 ## AddressSanitizer
 
@@ -50,7 +53,12 @@ On Debian/Ubuntu/Mint, `llvm-profdata`/`llvm-cov` are only installed under a ver
 
 ## Offline / air-gapped transfer (e.g. via USB stick)
 
-GoogleTest is vendored as plain source under `third_party/googletest` (no `FetchContent`, no network needed at configure time), so the whole project directory is self-contained and can be copied as-is.
+GoogleTest is a Git submodule at `third_party/googletest`, pinned to one upstream commit — tag
+`v1.17.0` = `52eb8108c5bdec04579160ae17225d66034bd723` — so a fresh setup is bit-exact reproducible.
+Network is needed exactly once, when that submodule is fetched (`git clone --recursive` or
+`git submodule update --init --recursive`); every configure, build and test afterwards works fully
+offline. There is deliberately no `FetchContent(GIT_TAG=...)`: it would need network on every fresh
+configure and break the offline workflow below.
 
 After copying onto a machine with no prior CMake cache (e.g. from a USB stick):
 
@@ -61,3 +69,9 @@ find . -exec touch {} \;   # reset timestamps — USB copies can leave files wit
 ```
 
 Then configure/build/test as usual.
+
+The copy builds unchanged as long as `third_party/googletest` is actually filled with the submodule
+content. If the submodule's `.git` file (which points into the superproject's
+`.git/modules/third_party/googletest`) was not copied along, `git status` labels the submodule
+"not initialized" — a cosmetic notice only; the build itself is unaffected. To have Git recognize
+it again, run `git submodule update --init` where the upstream repository is reachable.
